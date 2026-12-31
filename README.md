@@ -80,6 +80,16 @@ the workflow.
   [qcdatabase.ai](https://qcdatabase.ai). Weld *identity* stays in the
   tracking system via `map_item_id` pull-back and 3D revision
   reconciliation.
+- **Local drawing map** -- opt-in `render_iso.py --drawing-map` produces
+  `<stem>.drawing-map.json` with actual page-1 component anchors,
+  callout-to-component links, weld positions, PCF unique component identifiers
+  (when provided), BOM and cut-piece metadata. Coordinates are page mm from
+  the top-left; model coordinates and cut lengths retain native PCF units.
+  Component indices and provisional weld numbers are sheet-local, not
+  persistent IDs. Components with no anchor keep null page coordinates.
+  Component positions cover the core PCF, not geometry in a separate jacket
+  underlay. No external service, PDF rasterization or extra dependency is
+  required.
 - **Zip-free outputs, enforced** -- the deliverable is always the
   workspace folder tree, never an archive, guarded by `check_source.py`,
   `validate_pcf.py`, and the Claude Code PreToolUse hook
@@ -108,6 +118,7 @@ python scripts/pcf_info.py job1/source/            # per-file reconnaissance
 python scripts/split_by_key.py job1/source/        # manual survey of split keys
 python scripts/split_by_distance.py job1/source/line12.pcf --spool-key SPOOL-IDENTIFIER
 python scripts/render_iso.py job1/source/ --quadrant NE
+python scripts/render_iso.py job1/source/ --drawing-map
 python scripts/cut_lengths.py job1/source/ --csv job1/cuts.csv
 python scripts/split_pcf.py job1/source/line12.pcf --at weld:7 --names shop,field
 ```

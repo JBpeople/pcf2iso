@@ -45,7 +45,7 @@ def _excluded(rel: Path) -> bool:
         return True
     if rel.name.startswith("__temp"):
         return True
-    if rel.name.endswith("_welds.csv") or rel.name.endswith(".dims.json"):
+    if rel.name.endswith(("_welds.csv", ".dims.json", ".drawing-map.json")):
         return True
     return False
 

@@ -247,6 +247,23 @@ class Callout:
     anchor_x_mm: float   # component the callout points at
     anchor_y_mm: float
     leadered: bool
+    component_index: int | None = None  # index in this sheet's real components
+
+
+@dataclass
+class ComponentPosition:
+    """Metadata captured from the existing symbol pass, not a drawing primitive."""
+
+    component_index: int
+    pipeline: str
+    component_type: str
+    skey: str | None
+    item_code: str | None
+    material_identifier: str | None
+    uci: str | None
+    anchor_x_mm: float | None
+    anchor_y_mm: float | None
+    connection_points: list[tuple[float, float, float]]
 
 
 @dataclass
@@ -265,6 +282,7 @@ class RenderResult:
     cut_truncated: bool = False
     warnings: list[str] = field(default_factory=list)
     drawing_cut_labels: dict[int, str] | None = None
+    component_positions: list[ComponentPosition] = field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
@@ -1635,6 +1653,21 @@ def render_pdf(
         callouts=callouts,
         continuations=drawn_continuations,
         flow_arrows=native_flow_arrows,
+        component_positions=[
+            ComponentPosition(
+                component_index=idx,
+                pipeline=ref,
+                component_type=comp.type,
+                skey=comp.skey,
+                item_code=_resolved_item_code(comp, mat_item_codes),
+                material_identifier=comp.get("MATERIAL-IDENTIFIER"),
+                uci=comp.uci or None,
+                anchor_x_mm=round(anchors[idx][0], 2) if idx in anchors else None,
+                anchor_y_mm=round(anchors[idx][1], 2) if idx in anchors else None,
+                connection_points=[point.xyz for point in comp.connection_points()],
+            )
+            for idx, (comp, ref) in enumerate(comps)
+        ],
         bom_truncated=bom_truncated,
         cut_truncated=False,  # overflow rows are included on continuation pages
         warnings=warnings,
@@ -3877,7 +3910,7 @@ def _draw_callouts(canvas: _Canvas, proj: Projector, comps, anchors, bom_rows,
         callouts.append(Callout(
             item=label, kind="pipe", x_mm=round(pos[0], 2), y_mm=round(pos[1], 2),
             anchor_x_mm=round(anchor[0], 2), anchor_y_mm=round(anchor[1], 2),
-            leadered=True))
+            leadered=True, component_index=idx))
 
     # -- pass 2: material item-number callouts ------------------------------
     done: set[tuple] = set()
@@ -3899,7 +3932,7 @@ def _draw_callouts(canvas: _Canvas, proj: Projector, comps, anchors, bom_rows,
             item=str(row["item"]), kind="material",
             x_mm=round(pos[0], 2), y_mm=round(pos[1], 2),
             anchor_x_mm=round(anchor[0], 2), anchor_y_mm=round(anchor[1], 2),
-            leadered=True))
+            leadered=True, component_index=idx))
 
     return callouts
 

@@ -69,11 +69,13 @@ from .project import (
 from .render import (
     BomLine,
     Callout,
+    ComponentPosition,
     RenderOptions,
     RenderResult,
     WeldPosition,
     render_pdf,
 )
+from .drawing_map import DRAWING_MAP_VERSION, build_drawing_map, write_drawing_map
 from .skeys import classify, connection_from_skey, is_pulled_bend, joint_from_skey, valve_subtype
 from .tracking import (
     DEFAULT_RECONCILE_TOLERANCE,
@@ -116,10 +118,10 @@ __version__ = "0.3.1"
 __all__ = [
     "ARCHIVE_SUFFIXES",
     "DEFAULT_RECONCILE_TOLERANCE", "DEFAULT_TARGET", "DEFAULT_WORKSPACE_NAME",
-    "DRAWINGS_DIR", "MAP_ITEM_ID_COLUMN", "OPTION_NUMBERS",
+    "DRAWINGS_DIR", "DRAWING_MAP_VERSION", "MAP_ITEM_ID_COLUMN", "OPTION_NUMBERS",
     "SOURCE_DIR", "WORKING_DIR", "ZIP_RULE",
     "AddedWeld", "AttrLine", "BomLine", "BranchInfo", "Callout",
-    "CarriedWeld", "Component", "ConnectivityGraph", "Continuation", "CutPiece",
+    "CarriedWeld", "Component", "ComponentPosition", "ConnectivityGraph", "Continuation", "CutPiece",
     "Dimension", "EndInfo", "FlowArrow", "KeySurvey", "MapItem", "MergeError", "MergeResult",
     "PcfDocument", "Pipeline", "Point", "ProjectConfig", "RecordMatch",
     "RecordResult", "ReconcileResult", "RemovedWeld", "RenderOptions",
@@ -127,7 +129,7 @@ __all__ = [
     "aggregate_candidates", "archive_file", "best_split_key",
     "bore_to_inch", "bore_to_nps", "bounding_box",
     "build_continuation_map",
-    "build_cutlist", "build_split_options", "classify", "cohesive_keys",
+    "build_cutlist", "build_drawing_map", "build_split_options", "classify", "cohesive_keys",
     "combine_file_options", "component_spools", "connection_from_skey",
     "count_field_welds",
     "coord_to_inch_factor", "coord_to_mm_factor",
@@ -150,5 +152,5 @@ __all__ = [
     "split_by_distance", "split_by_key", "split_document",
     "stray_archive_problem",
     "survey_report", "survey_split_keys", "valve_subtype",
-    "working_dir_for", "write_document", "write_sidecar",
+    "working_dir_for", "write_document", "write_drawing_map", "write_sidecar",
 ]
