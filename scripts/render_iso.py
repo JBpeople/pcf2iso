@@ -74,17 +74,20 @@ from _common import (
     parse_properties,
     print_workspace_guard,
     render_artifacts,
+    resolve_render_options,
 )
 
 from pcf import (  # noqa: E402
     ConnectivityGraph,
     build_continuation_map,
+    build_drawing_map,
     default_split_distance,
     find_project_root,
     is_sheet_pcf,
     load_config,
     log_to_wiki,
     save_config,
+    write_drawing_map,
 )
 
 _SPREAD_STEP = 1.35
@@ -229,6 +232,9 @@ def main(argv=None) -> int:
                         help="visual skew of flat 45/135/225/315-degree runs, "
                              "which a strict isometric draws vertically on top "
                              "of the risers (default 10; 0 = strict isometric)")
+    parser.add_argument("--drawing-map", action="store_true",
+                        help="emit local component/weld/callout coordinate JSON "
+                             "beside the rendered PDF (no external service)")
     add_render_style_flags(parser)
     args = parser.parse_args(argv)
 
@@ -302,6 +308,20 @@ def main(argv=None) -> int:
         print(f"  cuts     {cuts_path} ({len(result.cut_pieces)} pieces)")
         print(f"  dims     {dims_path} "
               f"({sum(1 for d in result.dimensions if not d.suppressed)} shown)")
+        if args.drawing_map:
+            resolved = resolve_render_options(path, per_file)
+            try:
+                drawing_map = build_drawing_map(
+                    result, doc, source_name=path.name,
+                    drawing_number=resolved.drawing_no or path.stem,
+                    revision=resolved.revision,
+                )
+                map_path = write_drawing_map(
+                    drawing_map, pdf_path.with_suffix(".drawing-map.json"))
+            except (ValueError, OSError) as exc:
+                parser.error(f"{path.name}: drawing map: {exc}")
+            print(f"  map      {map_path} ({len(drawing_map['components'])} components, "
+                  f"{len(drawing_map['welds'])} welds)")
         for cont in result.continuations:
             how = "drawing" if cont.resolved else "PCF reference (unresolved)"
             print(f"  cont.    {cont.label} -- {how}")

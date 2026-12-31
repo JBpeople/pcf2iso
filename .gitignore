@@ -11,6 +11,7 @@ venv/
 drawings/
 *_welds.csv
 *.dims.json
+*.drawing-map.json
 tmp_references/
 
 # Drawing-review loop -- internal dev tooling, never committed, never packaged
